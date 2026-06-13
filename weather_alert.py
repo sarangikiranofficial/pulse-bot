@@ -9,7 +9,7 @@ EMAIL_USER = os.environ["EMAIL_USER"]
 EMAIL_PASS = os.environ["EMAIL_PASS"]
 EMAIL_TO = os.environ["EMAIL_TO"]
 
-
+print("API KEY LENGTH:", len(API_KEY))
 def send_email(subject, body):
     msg = MIMEText(body)
     msg["Subject"] = subject
