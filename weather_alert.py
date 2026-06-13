@@ -32,8 +32,31 @@ def get_weather():
         f"?q={CITY}&units=metric&appid={API_KEY}"
     )
 
-    current = requests.get(current_url, timeout=15).json()
-    forecast = requests.get(forecast_url, timeout=15).json()
+    current_response = requests.get(current_url, timeout=15)
+    forecast_response = requests.get(forecast_url, timeout=15)
+
+    current = current_response.json()
+    forecast = forecast_response.json()
+
+    print("CURRENT RESPONSE:")
+    print(current)
+
+    print("FORECAST RESPONSE:")
+    print(forecast)
+
+    if "main" not in current:
+        raise Exception(
+            f"Current weather API error.\n"
+            f"Status: {current_response.status_code}\n"
+            f"Response: {current}"
+        )
+
+    if "list" not in forecast:
+        raise Exception(
+            f"Forecast API error.\n"
+            f"Status: {forecast_response.status_code}\n"
+            f"Response: {forecast}"
+        )
 
     temp = current["main"]["temp"]
 
@@ -41,6 +64,7 @@ def get_weather():
 
     for item in forecast["list"][:8]:
         weather = item["weather"][0]["main"].lower()
+
         if "rain" in weather:
             rain_expected = True
             break
@@ -50,6 +74,9 @@ def get_weather():
 
 def main():
     temp, rain = get_weather()
+
+    print(f"Temperature: {temp}°C")
+    print(f"Rain Expected: {rain}")
 
     if temp > 35 or rain:
         body = f"""
@@ -64,6 +91,7 @@ Rain Forecast: {rain}
             "⚠️ Weather Alert",
             body
         )
+
         print("Alert sent")
     else:
         print("No alert needed")
